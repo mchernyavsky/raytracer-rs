@@ -1,13 +1,11 @@
-# A probe for Air Factory (AIRF-111): on a pull request from a Factory run branch, two jobs fail at an
+# A probe for Air Factory (AIRF-111): started by hand on a Factory run branch, two jobs fail at an
 # infrastructure step on the first attempt of the workflow run and pass on a rerun.
 name: Factory rerun probe
 on:
-  pull_request:
-    branches: [master]
+  workflow_dispatch: {}
 jobs:
   flaky-a:
     name: Flaky infra A
-    if: startsWith(github.head_ref, 'factory/')
     runs-on: ubuntu-latest
     steps:
       - name: Prepare SRE runner
@@ -15,7 +13,6 @@ jobs:
           if [ "${{ github.run_attempt }}" -le 1 ]; then echo "infrastructure red"; exit 1; fi
   flaky-b:
     name: Flaky infra B
-    if: startsWith(github.head_ref, 'factory/')
     runs-on: ubuntu-latest
     steps:
       - name: Prepare SRE runner
@@ -23,7 +20,6 @@ jobs:
           if [ "${{ github.run_attempt }}" -le 1 ]; then echo "infrastructure red"; exit 1; fi
   steady:
     name: Steady job
-    if: startsWith(github.head_ref, 'factory/')
     runs-on: ubuntu-latest
     steps:
       - name: Pass
